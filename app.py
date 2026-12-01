@@ -3,6 +3,8 @@ import pandas as pd
 import pickle
 import requests
 import time
+import os
+import gdown
 
 @st.cache_data(show_spinner=False)
 def fetch_poster(movie_id):
@@ -64,7 +66,23 @@ movies_dict = pickle.load(open('movie_dict.pkl','rb'))
 
 movies = pd. DataFrame(movies_dict)
 
-similarity = pickle.load(open('similarity.pkl', 'rb'))
+@st.cache_resource
+def load_similarity():
+
+    file_path = 'similarity.pkl'
+
+    if not os.path.exists(file_path):
+        gdown.download(
+            id='1U5BMod3gy0IO0OC65zcZTJKdOZoBx2wX',
+            output=file_path,
+            quiet=False
+        )
+
+    with open(file_path, 'rb') as file:
+        return pickle.load(file)
+
+
+similarity = load_similarity()
 
 st.title('Movie Recommender System')
 
